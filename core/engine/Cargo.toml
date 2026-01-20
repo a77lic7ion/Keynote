@@ -1,0 +1,9 @@
+[package]
+name = "keyforge-engine"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+windows = { version = "0.52", features = ["Win32_UI_Input_KeyboardAndMouse", "Win32_Foundation"] }
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"

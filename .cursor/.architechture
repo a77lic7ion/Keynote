@@ -1,0 +1,18 @@
+CORE_ENGINE = core/engine
+DESKTOP_APP = apps/desktop
+PLUGIN_SDK = sdk/plugin-sdk
+CLOUD_API = cloud/api
+
+
+DATA_FLOW = HID → Engine → Plugin Host → Overlay/UI → Injector
+
+
+API_VERSION = v1
+INPUT_MODELS = RawInput | SendInput
+PLUGIN_EXECUTION = WASM | Lua | JS
+
+
+FORBIDDEN:
+- Kernel drivers
+- Global keyboard hooks
+- Closed-source core

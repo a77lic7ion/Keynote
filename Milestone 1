@@ -1,0 +1,97 @@
+Key Forge Day One Starter Pack – Rust + Tauri + Raw Input (windows)
+· other
+        let mut buffer = [0u16; 260];
+
+
+            Ok(())
+        })
+        .run(tauri::generate_context!())
+        .expect("error running tauri app");
+}
+```
+
+
+---
+
+
+## 7. Run It
+
+
+```
+npm install
+cargo tauri dev
+```
+
+
+---
+
+
+## 8. What You Should See
+
+
+### Console Output
+
+
+Press keys on any keyboard:
+
+
+```
+RAW KEY | ScanCode: 30 | VKey: 65 | Flags: 0
+RAW KEY | ScanCode: 31 | VKey: 83 | Flags: 0
+```
+
+
+Switch windows:
+
+
+```
+Active Window: gw2-64.exe
+Active Window: chrome.exe
+```
+
+
+---
+
+
+## 9. Next Step Checklist
+
+
+Once this works, you are officially past the hard part.
+
+
+Next upgrades:
+
+
+- Extract device handle from RAWINPUTHEADER
+- Resolve VID/PID via HID API
+- Add JSON profile loader
+- Add SendInput output
+- Add UI key binding grid
+
+
+---
+
+
+## 10. Debug Tips
+
+
+- Run VS Code as Admin if Raw Input fails
+- Use `println!` everywhere
+- Keep UI closed while testing input
+
+
+---
+
+
+## 11. Milestone Achieved
+
+
+At this point, you have:
+
+
+✔ Rust talking to Windows input
+✔ Process detection
+✔ Event-driven architecture
+
+
+This is the foundation of a full remapping engine.

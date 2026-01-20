@@ -1,0 +1,210 @@
+Key Forge Milestone Four – Plugins, Cloud Profiles & Open-core Platform
+Key Forge – Milestone Four
+Plugin System + Cloud Profiles + Open-Core Platform
+
+This milestone evolves Key Forge from a standalone utility into a platform — enabling community extensions, cloud-synced profiles, and a sustainable open-core model without compromising the freeware base.
+
+1. Strategic Goals
+
+By the end of Milestone Four, Key Forge will:
+
+Support hot-loadable plugins (Rust, Lua, or JavaScript)
+
+Offer cloud profile sync across machines
+
+Enable community profile sharing & discovery
+
+Provide a theming system for UI and overlays
+
+Introduce a Pro Tier without crippling free users
+
+2. Platform Architecture
+2.1 High-Level System
+[T-Wolf / Any HID]
+     ↓
+[Key Forge Core]
+     ↓
+[Plugin Host] ←→ [Cloud API]
+     ↓
+[Overlay / UI / Macro Engine]
+3. Plugin System
+3.1 Design Principles
+
+Sandboxed execution
+
+No kernel or driver access
+
+Event-driven hooks
+
+Versioned API
+
+3.2 Plugin Types
+Type	Language	Purpose
+Native	Rust (WASM)	Performance, device logic
+Script	Lua	Macros, conditions
+Web	JS	UI extensions
+3.3 Plugin Folder Structure
+plugins/
+ └── gw2-helper/
+     ├── manifest.json
+     ├── main.wasm
+     └── ui.js
+3.4 Plugin Manifest
+{
+  "id": "gw2-helper",
+  "name": "Guild Wars 2 Helper",
+  "version": "1.0.0",
+  "api": "v1",
+  "permissions": ["macros", "overlay", "profiles"]
+}
+3.5 Plugin API Hooks
+Hook	Trigger
+onKey	Key press from device
+onProfileLoad	Profile activated
+onMacroStart	Macro execution
+onOverlayRender	Overlay refresh
+onGameFocus	Window change
+4. Cloud Profile System
+4.1 Architecture
+Layer	Tech
+Frontend	Tauri UI
+Backend	Rust / Node API
+Storage	S3-compatible / Supabase
+Auth	OAuth (Discord / Google)
+4.2 Profile Sync Flow
+[Local Profile]
+     ↓
+[Encrypt]
+     ↓
+[Cloud API]
+     ↓
+[User Account]
+     ↓
+[Second PC]
+
+Encryption: AES-256 (local key)
+
+4.3 Conflict Resolution
+Case	Strategy
+Both changed	Duplicate + timestamp
+Missing	Pull latest
+Corrupt	Rollback
+5. Community Hub
+5.1 Features
+
+Public profile library
+
+Ratings & reviews
+
+Class/build tags
+
+Game-specific collections
+
+5.2 Profile Metadata
+{
+  "game": "Guild Wars 2",
+  "class": "Necromancer",
+  "build": "WvW Roamer",
+  "author": "KeyForgeUser",
+  "version": "1.2",
+  "tags": ["pvp", "aoe", "fast"]
+}
+6. Theming System
+6.1 Theme Layers
+Layer	Scope
+UI	App interface
+Overlay	In-game display
+Grid	Device layout
+6.2 Theme Format
+{
+  "name": "Cyber Neon",
+  "colors": {
+    "background": "#0A0A0A",
+    "primary": "#00FFFF",
+    "cooldown": "#FF0033"
+  },
+  "font": "Orbitron"
+}
+7. Monetization (Open-Core Model)
+7.1 Free Tier
+
+Unlimited profiles
+
+Per-game remapping
+
+Basic macros
+
+Local storage
+
+7.2 Pro Tier
+Feature	Tier
+Cloud sync	Pro
+Plugin store	Pro
+Team macros	Pro
+Advanced scripting	Pro
+Premium overlays	Pro
+7.3 Licensing Model
+
+Account-based
+
+Offline grace mode (14 days)
+
+Machine limit (configurable)
+
+8. Security Model
+8.1 Sandboxing
+
+WASM isolation
+
+Memory caps
+
+Permission system
+
+8.2 Anti-Cheat Protection
+
+MMO Safe Mode
+
+Macro throttling
+
+Randomized delays
+
+9. Developer SDK
+9.1 SDK Contents
+
+Plugin templates
+
+API docs
+
+Local test harness
+
+Mock HID input
+
+10. Deployment Strategy
+10.1 Distribution
+Channel	Purpose
+GitHub	Open core
+Website	Downloads
+In-App	Updates
+10.2 Update System
+
+Delta patches
+
+Rollback support
+
+Signature validation
+
+11. End State Vision
+
+Key Forge becomes a universal input platform for PC gaming:
+
+Hardware-agnostic
+
+Community-powered
+
+Game-aware
+
+Automation-safe
+
+This positions it as:
+
+“The VS Code of gaming input systems.”

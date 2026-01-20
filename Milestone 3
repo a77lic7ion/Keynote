@@ -1,0 +1,200 @@
+Key Forge Milestone Three – Macro Engine + Overlay + Profile Manager
+Key Forge – Milestone Three
+Macro Engine + On-Screen Overlay + Profile Manager
+
+This milestone turns Key Forge from a remapper into a full MMO-grade input system similar to Razer Synapse / Stream Deck / WoW macro tools — but lightweight, open, and per-device.
+
+1. Goals
+
+By the end of this milestone, the application will:
+
+Support multi-step macros (timed sequences, modifiers, loops)
+
+Show a live in-game overlay displaying mapped keys and cooldown timers
+
+Provide a visual profile editor instead of raw JSON
+
+Support profile auto-switching per game window
+
+Allow import/export of profiles for sharing
+
+2. Architecture Upgrade
+2.1 High-Level Flow
+[USB Keyboard]
+   ↓ (RAW INPUT)
+[Device Filter]
+   ↓
+[Profile Engine]
+   ↓
+[Macro Engine] → [Overlay System]
+   ↓
+[SendInput Injector]
+3. Macro Engine
+3.1 Macro Types
+
+Each key can be assigned one of:
+
+Type	Description
+single	One key → One key
+combo	Multiple keys at once (Shift+1, Ctrl+F)
+sequence	Timed key series
+loop	Repeats while held
+toggle	On/Off macro
+3.2 Macro Data Model
+Rust Struct
+#[derive(Serialize, Deserialize, Clone)]
+pub struct MacroStep {
+    pub action: String,   // "key_down", "key_up", "delay"
+    pub key: Option<u16>, // Virtual key
+    pub duration_ms: Option<u64>,
+}
+
+
+#[derive(Serialize, Deserialize, Clone)]
+pub struct Macro {
+    pub id: String,
+    pub name: String,
+    pub steps: Vec<MacroStep>,
+    pub looped: bool,
+}
+3.3 Macro Execution Engine
+Core Loop
+pub async fn run_macro(m: Macro) {
+    loop {
+        for step in &m.steps {
+            match step.action.as_str() {
+                "key_down" => send_key(step.key.unwrap(), true),
+                "key_up" => send_key(step.key.unwrap(), false),
+                "delay" => tokio::time::sleep(
+                    Duration::from_millis(step.duration_ms.unwrap())
+                ).await,
+                _ => {}
+            }
+        }
+        if !m.looped { break; }
+    }
+}
+4. On-Screen Overlay System
+4.1 Purpose
+
+The overlay shows:
+
+Key grid (mirrors T-Wolf layout)
+
+Active profile name
+
+Cooldowns
+
+Active macros
+
+This runs above the game window but is click-through.
+
+4.2 Overlay Tech
+Layer	Tech
+UI	Tauri WebView
+Window	Win32 Transparent Layered Window
+Input	Click-through (WS_EX_TRANSPARENT)
+4.3 Window Flags
+SetWindowLongPtrW(
+    hwnd,
+    GWL_EXSTYLE,
+    WS_EX_LAYERED | WS_EX_TRANSPARENT | WS_EX_TOPMOST
+);
+4.4 Overlay Frontend
+Grid Layout
+<div id="grid">
+  <div class="key active">Q</div>
+  <div class="key cooldown">1</div>
+  <div class="key">E</div>
+</div>
+Cooldown Style
+.key.cooldown {
+  background: rgba(255,0,0,0.4);
+}
+5. Visual Profile Editor
+5.1 UI Sections
+Panel	Function
+Device Selector	Choose T-Wolf
+App Selector	Pick game
+Key Grid	Click to assign
+Macro Editor	Timeline builder
+Test Console	Live test output
+5.2 Timeline Editor
+
+Each macro is built visually:
+
+[KeyDown Q] → [Delay 100ms] → [KeyUp Q] → [Delay 500ms]
+
+Drag, drop, reorder.
+
+6. Profile Manager
+6.1 Folder Structure
+profiles/
+ └── GuildWars2.json
+ └── WoW.json
+ └── Valorant.json
+6.2 Import / Export
+
+Export = ZIP
+
+Import = Auto-merge
+
+7. Game Detection Engine
+7.1 Window Match Rules
+{
+  "process": "Gw2-64.exe",
+  "title_contains": "Guild Wars 2",
+  "profile": "GuildWars2.json"
+}
+7.2 Polling Loop
+loop {
+    let win = get_active_window();
+    if win.process != current_process {
+        load_profile_for_process(win.process);
+    }
+    sleep(500);
+}
+8. Safety + Anti-Cheat Mode
+8.1 Modes
+Mode	Behavior
+Safe	No macros, remap only
+Standard	Macros allowed
+MMO	Full automation
+9. Installer Packaging
+9.1 Bundle
+
+EXE (signed)
+
+Profiles folder
+
+USB driver (optional)
+
+Built with:
+
+npm run tauri build
+10. Final Result
+
+You now have a professional-grade gaming input platform:
+
+Per-device
+
+Per-game
+
+Macro-powered
+
+Overlay-enabled
+
+Portable profiles
+
+This is the point where Key Forge stops being a “tool” and becomes a product.
+
+Next Milestone (Optional)
+Milestone Four – Plugin System + Cloud Profiles
+
+Lua / JS scripting
+
+Online profile sharing
+
+Team macros
+
+Community overlay themes

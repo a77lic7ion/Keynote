@@ -1,0 +1,244 @@
+Key Forge Monorepo & Release Engineering Blueprint
+Key Forge – Monorepo, CI/CD & Release Engineering Blueprint
+
+This document turns Key Forge from a concept into a professional, open-source, continuously shipped software platform. It is designed to be followed by a human developer or an AI coding agent (VS Code / Copilot / Cursor / AR agent) without guesswork.
+
+1. Repository Strategy
+1.1 Monorepo Philosophy
+
+Single repository, multiple packages, shared versioning, unified CI/CD.
+
+Benefits:
+
+One source of truth
+
+Easier plugin SDK development
+
+Unified releases
+
+Shared security model
+
+2. Repository Layout
+key-forge/
+│
+├── apps/
+│   └── desktop/           # Tauri frontend + Rust bridge
+│       ├── src-ui/       # HTML/CSS/JS (or React/Svelte)
+│       ├── src-tauri/    # Rust backend
+│       └── tauri.conf.json
+│
+├── core/
+│   └── engine/           # Pure Rust remap + macro + profile engine
+│       ├── src/
+│       └── Cargo.toml
+│
+├── sdk/
+│   └── plugin-sdk/       # WASM + Lua plugin templates
+│       ├── rust/
+│       ├── lua/
+│       └── js/
+│
+├── cloud/
+│   └── api/              # Profile sync backend
+│       ├── src/
+│       └── Dockerfile
+│
+├── docs/
+│   ├── architecture.md
+│   ├── plugin-api.md
+│   └── contributing.md
+│
+├── scripts/
+│   ├── dev.ps1
+│   ├── build.ps1
+│   └── release.ps1
+│
+├── .github/
+│   └── workflows/
+│       ├── ci.yml
+│       └── release.yml
+│
+├── Cargo.toml
+├── package.json
+├── README.md
+└── LICENSE
+3. Core Engine Packaging
+3.1 Rust Workspace
+Root Cargo.toml
+[workspace]
+members = [
+  "core/engine",
+  "apps/desktop/src-tauri"
+]
+
+This ensures:
+
+Shared types
+
+Unified versioning
+
+One dependency tree
+
+4. Desktop App Build Flow
+4.1 Dev Mode
+npm install
+npm run tauri dev
+4.2 Production Build
+npm run tauri build
+
+Outputs:
+
+Windows Installer (.msi)
+
+Portable EXE
+
+5. Plugin SDK Tooling
+5.1 Generator CLI
+
+Create a Rust CLI tool:
+
+forge new-plugin gw2-helper
+Output
+plugins/gw2-helper/
+ ├── manifest.json
+ ├── src/lib.rs
+ ├── ui.js
+ └── build.sh
+6. Cloud Backend
+6.1 Stack
+Layer	Tech
+API	Rust (Axum)
+Auth	OAuth2
+DB	Postgres
+Storage	S3
+Hosting	Fly.io / Railway
+6.2 Docker
+docker build -t keyforge-api .
+docker run -p 8080:8080 keyforge-api
+7. CI Pipeline
+7.1 CI Workflow
+
+.github/workflows/ci.yml
+
+Stages:
+
+Lint
+
+Test
+
+Build
+
+Security Scan
+
+7.2 Example Pipeline
+- name: Rust Check
+  run: cargo check --workspace
+
+
+- name: UI Build
+  run: npm run build
+
+
+- name: Tests
+  run: cargo test
+8. Release Automation
+8.1 Versioning
+
+Semantic versioning:
+
+MAJOR.MINOR.PATCH
+
+Driven by:
+
+Git tags
+
+8.2 Release Workflow
+
+.github/workflows/release.yml
+
+Flow:
+
+Tag Push
+  → Build Windows Installer
+  → Sign Binary
+  → Upload to GitHub Releases
+  → Publish Changelog
+9. Auto Update System
+9.1 Tauri Updater
+
+Checks GitHub Releases
+
+Downloads delta
+
+Verifies signature
+
+10. Security Pipeline
+10.1 Static Analysis
+
+Tools:
+
+cargo-audit
+
+npm audit
+
+10.2 Binary Signing
+
+Sign EXE
+
+Sign MSI
+
+11. Contributor Flow
+11.1 Fork + PR
+
+Steps:
+
+Fork repo
+
+Create feature branch
+
+Run scripts/dev.ps1
+
+Submit PR
+
+12. Documentation Site
+12.1 Generator
+
+Use:
+
+Docusaurus
+
+Auto-deploy on:
+
+GitHub Pages
+
+13. Issue Templates
+Template	Use
+Bug	Runtime errors
+Plugin	API extensions
+Profile	Community share
+14. Legal + Licensing
+14.1 Model
+
+Core: MIT
+
+Pro features: Proprietary
+
+Plugins: MIT / GPL / Custom
+
+15. Final State
+
+You now have:
+
+Open-source platform
+
+Automated builds
+
+Signed installers
+
+Plugin ecosystem
+
+Cloud backend
+
+Community contribution flow
+
+This is startup-grade infrastructure, not a hobby project.

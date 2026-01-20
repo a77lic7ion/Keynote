@@ -1,0 +1,64 @@
+:root {
+  --bg-color: #1a1a1a;
+  --text-color: #e0e0e0;
+  --accent-color: #646cff;
+  --card-bg: #2a2a2a;
+}
+
+body {
+  font-family: "Segoe UI", system-ui, sans-serif;
+  margin: 0;
+  padding: 20px;
+  background-color: var(--bg-color);
+  color: var(--text-color);
+}
+
+.container {
+  max-width: 800px;
+  margin: 0 auto;
+}
+
+h1 {
+  color: var(--accent-color);
+  text-align: center;
+}
+
+#status {
+  text-align: center;
+  margin-bottom: 20px;
+  font-weight: bold;
+}
+
+.monitor {
+  background-color: var(--card-bg);
+  border-radius: 8px;
+  padding: 10px;
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.3);
+}
+
+.header {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  font-weight: bold;
+  padding: 10px;
+  border-bottom: 1px solid #444;
+}
+
+.log-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  padding: 8px 10px;
+  border-bottom: 1px solid #333;
+}
+
+.log-row:first-child {
+  background-color: rgba(100, 108, 255, 0.1);
+}
+
+.down {
+  color: #ff6b6b;
+}
+
+.up {
+  color: #51cf66;
+}

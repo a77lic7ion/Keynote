@@ -1,0 +1,119 @@
+Key Forge Milestone Two – Device Filtering + Profiles + Remap Output
+· other
+# KeyForge — Milestone Two
+            if let Some(mapped) = profile.mappings.get(&scan) {
+                let vkey = mapped.parse::<u16>().unwrap_or(0);
+                if vkey > 0 {
+                    remap::send_vkey(vkey);
+                    return; // suppress original
+                }
+            }
+        }
+    }
+}
+```
+
+
+---
+
+
+## 9. Auto-Profile Switch
+
+
+Edit your window watcher thread in `main.rs`:
+
+
+Replace print logic with:
+
+
+```
+use crate::state::STATE;
+use crate::profiles::load_profiles;
+
+
+if let Some(proc) = windows::get_foreground_process_name() {
+    let mut state = STATE.lock().unwrap();
+
+
+    state.active_process = Some(proc.clone());
+
+
+    let profiles = load_profiles();
+    if let Some(p) = profiles.iter().find(|p| p.process.eq_ignore_ascii_case(&proc)) {
+        state.active_profile = Some(p.name.clone());
+    } else {
+        state.active_profile = None;
+    }
+}
+```
+
+
+---
+
+
+## 10. Test Run
+
+
+### Steps
+
+
+1. Plug in keypad
+2. Create profile JSON with your VID/PID
+3. Launch GW2
+4. Run:
+
+
+```
+cargo tauri dev
+```
+
+
+Press a mapped key
+
+
+### Expected
+
+
+GW2 receives:
+> "1" instead of original key
+
+
+---
+
+
+## 11. Debug Tips
+
+
+- Print `device_id` to confirm VID/PID
+- Print `scan` values when pressing keys
+- Use Notepad to test output before GW2
+
+
+---
+
+
+## 12. Milestone Complete
+
+
+You now have:
+
+
+✔ Device-specific input
+✔ Per-game auto profiles
+✔ Real remapping engine
+
+
+---
+
+
+## 13. Next Milestone Preview
+
+
+Milestone Three:
+- FN layer
+- Macro engine
+- Visual key grid in UI
+- Import/export profiles
+
+
+That’s when this becomes a **full Steam-Input-style keyboard platform**.
